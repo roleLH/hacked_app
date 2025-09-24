@@ -1,0 +1,227 @@
+/* 全局样式 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #0a0a0a;
+    color: #b0b0b0;
+    font-family: 'Courier New', Courier, monospace;
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    /* justify-content: center; */
+    /* align-items: center; */
+}
+
+/* 手机容器 */
+.mobile-container {
+    height: calc(100%);
+    width: calc(100%);
+    background-color: #111;
+    border: 12px solid #000;
+    border-radius: 36px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+    overflow: hidden;
+    position: relative;
+}
+
+
+/* 主要内容区域 - 分为上下两部分 */
+.content {
+    height: calc(100%);
+    width: calc(100%);
+    display: flex;
+    flex-direction: column;
+}
+
+/* 上部分 (70%) */
+.upper-section {
+    /* flex: 7; */
+    background-color: #121212;
+    padding: 15px;
+    overflow-y: auto;
+    position: relative;
+    border-bottom: 1px solid #333;
+    height: 500px;
+}
+
+/* 下部分 (30%) */
+.lower-section {
+    flex: 3;
+    background-color: #1a1a1a;
+    padding: 15px;
+    border-top: 1px solid #2d2d2d;
+    /* align-content: center; */
+    /* place-items: center; */
+}
+
+/* 游戏状态显示 */
+.game-status {
+    margin-bottom: 15px;
+}
+
+.status-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    border-bottom: 1px dashed #333;
+    font-size: 13px;
+}
+
+.status-label {
+    color: #8a8a8a;
+}
+
+.status-value {
+    color: #e0e0e0;
+}
+
+.flame {
+    color: #e67e22;
+}
+
+.water {
+    color: #3a5f8c;
+}
+
+.wood {
+    color: #5c4033;
+}
+
+/* 游戏消息/描述 */
+.game-message {
+    background-color: #222;
+    padding: 10px;
+    border-radius: 3px;
+    margin-bottom: 15px;
+    font-size: 13px;
+    line-height: 1.5;
+    border-left: 2px solid #e67e22;
+}
+
+/* 按钮样式 */
+.dr-btn {
+    background-color: #5c4033;
+
+    
+    color: #e0e0e0;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-align: center;
+    
+    border: none;
+    border-radius: 2px;
+    box-shadow: 
+        inset 0 0 5px rgba(0, 0, 0, 0.5),
+        0 2px 3px rgba(0, 0, 0, 0.7);
+    
+    padding: 8px 12px;
+    margin-right: 8px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    outline: none;
+}
+
+.dr-btn:hover:not(:disabled) {
+    filter: brightness(0.9);
+    color: #f0f0f0;
+}
+
+.dr-btn:active:not(:disabled) {
+    box-shadow: 
+        inset 0 0 8px rgba(0, 0, 0, 0.7),
+        0 1px 1px rgba(0, 0, 0, 0.5);
+    transform: translateY(1px);
+}
+
+.dr-btn:focus:not(:disabled) {
+    box-shadow: 
+        inset 0 0 5px rgba(0, 0, 0, 0.5),
+        0 2px 3px rgba(0, 0, 0, 0.7),
+        0 0 0 1px currentColor;
+}
+
+.dr-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.5);
+}
+
+/* 颜色变体 */
+.dr-btn--lightblue {
+    background-color: #3a5f8c;
+    color: #d0e0f0;
+}
+
+.dr-btn--green {
+    background-color: #3d6b42;
+    color: #d0f0d0;
+}
+
+.dr-btn--pink {
+    background-color: #7d3c5c;
+    color: #f0d0e0;
+}
+
+.dr-btn--orange {
+    background-color: #b3592b;
+    color: #f0e0d0;
+}
+
+.dr-btn--warning {
+    background-color: #e67e22;
+    color: #121212;
+}
+
+/* 按钮组 */
+.button-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* 底部导航 */
+.bottom-nav {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 10px;
+}
+
+.nav-btn {
+    background-color: #222;
+    border: none;
+    color: #8a8a8a;
+    font-size: 10px;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+}
+
+.nav-btn i {
+    font-size: 16px;
+    margin-bottom: 3px;
+}
+
+.nav-btn.active {
+    color: #e67e22;
+}
+
+/* 手机底部物理按键 */
+.phone-home-btn {
+    width: 40px;
+    height: 40px;
+    border: 2px solid #333;
+    border-radius: 50%;
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #111;
+}
