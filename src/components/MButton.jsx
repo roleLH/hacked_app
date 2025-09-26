@@ -52,7 +52,7 @@ function MButton(props) {
 }
 
 
-export default {
+export {
   BUTTONTYPE,
   BtnStyle,
   MButton,

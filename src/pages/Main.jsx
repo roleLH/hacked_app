@@ -1,5 +1,7 @@
 import React from "react";
 import NumberInput from "../components/NumberInput";
+import VariableInput from "../components/VariableInput";
+import CodeEditor from "../components/CodeEditor";
 import "./main.css"
 
 function Main() {
@@ -61,7 +63,8 @@ function Main() {
 
       </div>
       <div class="lower-section">
-            <NumberInput></NumberInput>
+            {/* <NumberInput></NumberInput> */}
+            <VariableInput></VariableInput>
       </div>
     </div>
   </div>

@@ -1,14 +1,16 @@
 import React, { useEffect, useState } from "react";
-import "./numberinput.css"
+import * as MButton from "./MButton"
+
 
 let BTN_VALUES = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+const NUMBER_STYLE = MButton.BUTTONTYPE.number.style;
 
 function NumberInput(props) {
 
   let [inputValue, setInput ] = useState("");
 
   let btns = BTN_VALUES.map((val) => {
-    return <button className="dr-btn dr-btn--brown" onClick={() =>{
+    return <button className={`dr-btn ${NUMBER_STYLE}`} onClick={() =>{
       if(inputValue.length < 6) {
         setInput(inputValue + val);
       }
@@ -30,7 +32,7 @@ function NumberInput(props) {
         setInput(inputValue.slice(0, -1));
       }} >CE</button>
       <button className="dr-btn dr-btn--green" onClick={() => {
-        
+
       }}>OK</button>
     </div>
   </div>
