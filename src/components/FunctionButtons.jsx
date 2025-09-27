@@ -44,7 +44,7 @@ function FunctionButtons(props) {
   }
   if(props.enableCustom) {
     FUNC_NAMES.forEach((name) => {
-      btns.push(<button className=""
+      btns.push(<button className="dr-btn"
         onClick={() => {
 
         }}

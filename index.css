@@ -225,3 +225,7 @@ body {
     transform: translateX(-50%);
     background-color: #111;
 }
+
+#contentView {
+    width: 100%;
+}

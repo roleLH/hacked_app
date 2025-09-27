@@ -1,4 +1,4 @@
-import Main from "./pages/Main";
+import Main from "./components/Main";
 import { createRoot } from 'react-dom/client';
 import React, { createRef } from "react";
 

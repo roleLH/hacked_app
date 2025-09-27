@@ -1,90 +1,216 @@
 import React, { useEffect, useState } from "react";
 import * as MButton from "./MButton"
+
 const BUTTONTYPE = MButton.BUTTONTYPE
+const BtnStyle = MButton.BtnStyle
+
 
 const NUMBER_NEXT_TOKEN = [
-  "+", "-", "*", "/",
-  "==", "<", ">", "~=",
-  "and", "or", ","
+  ["+", "-", "*", "/",],
+  ["==", "<", ">", "~=",],
+  ["and", "or", ","],
 ];
 const VARIABLE_NEXT_OTKEN = [
-  "+", "-", "*", "/",
-  "==", "<", ">", "~=",
-  "(", "[", "=",
-  "and", "or", ",", "."
+  ["+", "-", "*", "/",],
+  ["==", "<", ">", "~=",],
+  ["(", "[", "=",],
+  ["and", "or", ","],
 ];
+
+// ( )
+const PARENTHESES_NEXT_TOKEN = [
+  ["+", "-", "*", "/",],
+  ["==", "<", ">", "~=",],
+  ["and", "or", ","],
+]; 
+
+// [ ]
+const SQUARE_NEXT_TOKEN = [
+  ["+", "-", "*", "/",],
+  ["==", "<", ">", "~=",],
+  ["and", "or", ",", "[", "="],
+];
+
+// { }
+const CURLY_NEXT_TOKEN = [
+  ["==", "~=", "and", "or", ","]
+]; 
+
+// + - * / == ~= < > <= >= and or 
+const MATH_SYMBOL_NEXT_TOKEN = [
+  ["0", "1", "2", "...",],
+  ["input", "var_a", "var_b", ".....",],
+  ["func", "(", "-",],
+];
+
+// for k,v in ipirs() do end
+// for i=0, 10, 1 do end
+
+// func if while return ( {
+const LOGIC_SYMBOL_NEXT_TOKEN = [
+  ["0", "1", "2", "...",], 
+  ["input", "var_a", "var_b", ".....",],
+  ["func", ],
+  ["{", "(", "-", "not",],
+  ["string", "true", "false",],
+];
+
+const FOR_SYMBOL_NEXT_TOKEN = [
+  ["var_a", "var_b", ".....",],
+  ["in"],
+];
+
+const IN_SYMBOL_NEXT_TOKEN = [
+  ["pairs", "ipairs",],
+  // "func"
+];
+
+const TRUE_FALSE_NEXT_TOKEN = [
+  ["==", "~=", "and", "or", ","],
+];
+const STRING_NEXT_TOKEN = [
+  ["==", "<", ">", "~=",],
+  ["..", ","],
+];
+
+const DOTDOT_NEXT_TOKEN = [
+  ["var_a", "var_b", ".....",],
+  ["string", "func"],  
+];
+
+const DEFAULT_TOKENS = [
+  ["0", "1", "2", "...",], 
+  ["input", "var_a", "var_b", ".....",],
+  ["func", "if", "while", "for", "return"],
+  ["-", "not", "{", "("],
+  ["string", "true", "false"]
+];
+
+const ACTIONS = {
+  number_input: function() {},
+  variaable_input: function() {},
+  function_input: function() {},
+  stack_push_symbol: function() {},
+};
 
 const ALL_BUTTON_INFOS = [
-  {value : 0, type: BUTTONTYPE.number, col: 0},
-  {value : 1, type: BUTTONTYPE.number, col: 0},
-  {value : 2, type: BUTTONTYPE.number, col: 0},
-  {value : "...", type: BUTTONTYPE.number, col: 0},
+  {value : "0", type: BUTTONTYPE.number, col: 0, next_token: NUMBER_NEXT_TOKEN},
+  {value : "1", type: BUTTONTYPE.number, col: 0, next_token: NUMBER_NEXT_TOKEN},
+  {value : "2", type: BUTTONTYPE.number, col: 0, next_token: NUMBER_NEXT_TOKEN},
+  {value : "...", type: BUTTONTYPE.number, col: 0, action: ACTIONS.number_input},
   
-  {value : "input", type: BUTTONTYPE.input, col: 1},
-  {value : "var_a", type: BUTTONTYPE.variable, col: 1},
-  {value : "var_b", type: BUTTONTYPE.variable, col: 1},
-  {value : ".....", type: BUTTONTYPE.variable, col: 1},
+  {value : "input", type: BUTTONTYPE.input, col: 1, next_token: VARIABLE_NEXT_OTKEN},
+  {value : "var_a", type: BUTTONTYPE.variable, col: 1, next_token: VARIABLE_NEXT_OTKEN},
+  {value : "var_b", type: BUTTONTYPE.variable, col: 1, next_token: VARIABLE_NEXT_OTKEN},
+  {value : ".....", type: BUTTONTYPE.variable, col: 1, action: ACTIONS.variaable_input},
 
-  {value : "func", type: BUTTONTYPE.symbol, col: 2},
-  {value : "if", type: BUTTONTYPE.symbol, col: 2, 
-    next_token:[
-      "0", "1", "2", "...", 
-      "input", "var_a", "var_b", ".....",
-    "func", 
-    "{", "[", "(", "-", "not",
-    "string", "true", "false"]},
+  {value : "func", type: BUTTONTYPE.symbol, col: 2, action: ACTIONS.function_input},
+  {value : "if", type: BUTTONTYPE.symbol, col: 2, next_token: LOGIC_SYMBOL_NEXT_TOKEN},
 
-  {value : "for", type: BUTTONTYPE.symbol, col: 2},
-  {value : "while", type: BUTTONTYPE.symbol, col: 2},
-  {value : "return", type: BUTTONTYPE.symbol, col: 2},
+  {value : "for", type: BUTTONTYPE.symbol, col: 2, next_token: FOR_SYMBOL_NEXT_TOKEN},
+  {value : "while", type: BUTTONTYPE.symbol, col: 2, next_token: LOGIC_SYMBOL_NEXT_TOKEN},
+  {value : "return", type: BUTTONTYPE.symbol, col: 2, next_token: LOGIC_SYMBOL_NEXT_TOKEN},
 
-  {value : "{", type: BUTTONTYPE.symbol, col: 3},
-  {value : "}", type: BUTTONTYPE.symbol, col: 3},
-  {value : "(", type: BUTTONTYPE.symbol, col: 3},
-  {value : ")", type: BUTTONTYPE.symbol, col: 3},
-  {value : "[", type: BUTTONTYPE.symbol, col: 3},
-  {value : "]", type: BUTTONTYPE.symbol, col: 3},
+  {value : "{", type: BUTTONTYPE.symbol, col: 3, next_token: LOGIC_SYMBOL_NEXT_TOKEN, action: ACTIONS.stack_push_symbol},
+  {value : "}", type: BUTTONTYPE.symbol, col: 3, next_token: PARENTHESES_NEXT_TOKEN},
+  {value : "(", type: BUTTONTYPE.symbol, col: 3, next_token: LOGIC_SYMBOL_NEXT_TOKEN, action: ACTIONS.stack_push_symbol},
+  {value : ")", type: BUTTONTYPE.symbol, col: 3, next_token: SQUARE_NEXT_TOKEN},
+  {value : "[", type: BUTTONTYPE.symbol, col: 3, next_token: LOGIC_SYMBOL_NEXT_TOKEN, action: ACTIONS.stack_push_symbol},
+  {value : "]", type: BUTTONTYPE.symbol, col: 3, next_token: CURLY_NEXT_TOKEN},
 
-  {value : ">", type: BUTTONTYPE.symbol},
-  {value : ">=", type: BUTTONTYPE.symbol},
-  {value : "<", type: BUTTONTYPE.symbol},
-  {value : "<=", type: BUTTONTYPE.symbol},
-  {value : "==", type: BUTTONTYPE.symbol},
-  {value : "~=", type: BUTTONTYPE.symbol},
+  {value : ">", type: BUTTONTYPE.symbol, col: 4, next_token: MATH_SYMBOL_NEXT_TOKEN},
+  {value : ">=", type: BUTTONTYPE.symbol, col: 4, next_token: MATH_SYMBOL_NEXT_TOKEN},
+  {value : "<", type: BUTTONTYPE.symbol, col: 4, next_token: MATH_SYMBOL_NEXT_TOKEN},
+  {value : "<=", type: BUTTONTYPE.symbol, col: 4, next_token: MATH_SYMBOL_NEXT_TOKEN},
+  {value : "==", type: BUTTONTYPE.symbol, col: 4, next_token: MATH_SYMBOL_NEXT_TOKEN},
+  {value : "~=", type: BUTTONTYPE.symbol, col: 4, next_token: MATH_SYMBOL_NEXT_TOKEN},
 
-  {value : "+", type: BUTTONTYPE.symbol},
-  {value : "-", type: BUTTONTYPE.symbol},
-  {value : "*", type: BUTTONTYPE.symbol},
-  {value : "/", type: BUTTONTYPE.symbol},
+  {value : "+", type: BUTTONTYPE.symbol, col: 5, next_token: MATH_SYMBOL_NEXT_TOKEN},
+  {value : "-", type: BUTTONTYPE.symbol, col: 5, next_token: MATH_SYMBOL_NEXT_TOKEN},
+  {value : "*", type: BUTTONTYPE.symbol, col: 5, next_token: MATH_SYMBOL_NEXT_TOKEN},
+  {value : "/", type: BUTTONTYPE.symbol, col: 5, next_token: MATH_SYMBOL_NEXT_TOKEN},
 
-  {value : "..", type: BUTTONTYPE.symbol},
-  {value : "#", type: BUTTONTYPE.symbol},
-  {value : "=", type: BUTTONTYPE.symbol},
-  {value : ",", type: BUTTONTYPE.symbol},
-  {value : ".", type: BUTTONTYPE.symbol},
+  {value : "..", type: BUTTONTYPE.symbol, col: 6, next_token: DOTDOT_NEXT_TOKEN},
+  {value : "=", type: BUTTONTYPE.symbol, col: 6, next_token: LOGIC_SYMBOL_NEXT_TOKEN},
+  {value : ",", type: BUTTONTYPE.symbol, col: 6, next_token: LOGIC_SYMBOL_NEXT_TOKEN},
+  // {value : ".", type: BUTTONTYPE.symbol, col: 6},
 
   
-  {value : "not", type: BUTTONTYPE.symbol},
-  {value : "and", type: BUTTONTYPE.symbol},
-  {value : "or", type: BUTTONTYPE.symbol},
-  {value : "true", type: BUTTONTYPE.symbol},
-  {value : "false", type: BUTTONTYPE.symbol},
+  {value : "not", type: BUTTONTYPE.symbol, col: 7, next_token: MATH_SYMBOL_NEXT_TOKEN},
+  {value : "and", type: BUTTONTYPE.symbol, col: 7, next_token: MATH_SYMBOL_NEXT_TOKEN},
+  {value : "or", type: BUTTONTYPE.symbol, col: 7, next_token: MATH_SYMBOL_NEXT_TOKEN},
+  {value : "true", type: BUTTONTYPE.symbol, col: 7, next_token: TRUE_FALSE_NEXT_TOKEN},
+  {value : "false", type: BUTTONTYPE.symbol, col: 7, next_token: TRUE_FALSE_NEXT_TOKEN},
 
-  {value : "string", type: BUTTONTYPE.symbol},
-  {value : "in", type: BUTTONTYPE.symbol},
-  {value : "pairs", type: BUTTONTYPE.function},
-  {value : "ipairs", type: BUTTONTYPE.function}
-
-
+  {value : "string", type: BUTTONTYPE.symbol, col: 8, next_token: STRING_NEXT_TOKEN},
+  {value : "in", type: BUTTONTYPE.symbol, col: 8, next_token: IN_SYMBOL_NEXT_TOKEN},
+  {value : "pairs", type: BUTTONTYPE.function, col: 8},
+  {value : "ipairs", type: BUTTONTYPE.function, col: 8}
 ];
 
+let ButtonMaps = new Map();
+ALL_BUTTON_INFOS.forEach((info) => {
+  ButtonMaps.set(info.value, info);
+});
+
 function EditorButtonsPanel(props) {
+  
+  let nextTokens = DEFAULT_TOKENS;
+  let [token, setToken] = useState();
+  if(token && token.next_token) {
+    nextTokens = token.next_token;
+  }
+  
+  let make_column = (tokens) => {
+    let btns = [];
+    for(let i = 0; i < tokens.length; i++) {
+      let tokenName = tokens[i];
+      let info = ButtonMaps.get(tokenName);
+      btns.push(<button className={"dr-btn "+ info.type.style}
+        onClick={() => {
+          if(props.onClick) {
+            props.onClick(info);
+          }
+          if(info.action) {
+            info.action(info);
+          }
+
+          setToken(info);
+        }}
+      >{info.value}</button>);
+    }
 
 
+    return <div className="column"
+    >{btns}</div>
+  };
 
-  return <div>
+  let btns = [];
+  for(let i = 0; i < nextTokens.length; i++) {
+    btns.push(make_column(nextTokens[i]));
+  }
 
+  return <div className="editor-button-container">
+    <div className="column-layout">
+      {btns}
+    </div>
+    <div className="editor-method column">
+      <button className="dr-btn">
+        <i class="fas fa-arrow-left"></i>
+      </button>
+      <button className="dr-btn">
+        <i class="fas fa-level-down-alt"></i>
+      </button>
+      <button className="dr-btn">
+        <i class="fas fa-play"></i>
+      </button>
+      <button className="hidden-button dr-btn ">
+
+      </button>
+    </div>
   </div>
+
 }
 
+export default EditorButtonsPanel;
 
