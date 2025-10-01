@@ -1,11 +1,13 @@
-import React from "react";
-import NumberInput from "./NumberInput";
-import VariableInput from "./VariableInput";
+import React, { useState } from "react";
 import CodeEditor from "./CodeEditor";
 import EditorButtonsPanel from "./EditorButtons";
+import GEditorCore from "../editorcore";
+import MDView from "./MDView";
 import '@fortawesome/fontawesome-free/css/all.min.css';
 
 function Main() {
+  const [lines, setLines] = useState([]);
+
   return <div class="mobile-container">
     <div class="content">
       <div class="upper-section">
@@ -15,17 +17,16 @@ function Main() {
                 <span class="status-value flame"><i class="fa fa-thermometer-half"></i> 5°C</span>
             </div>
         </div>
-        <div class="game-message">
-            <p>You wake in a cold, dark room.</p>
-            <p>A fire burns weakly in the hearth.</p>
-            <p>The wind howls outside.</p>
-        </div> 
-
+        {/* <CodeEditor allLines={lines}></CodeEditor> */}
+        <MDView></MDView>
       </div>
       <div class="lower-section">
-            {/* <NumberInput></NumberInput> */}
-            {/* <VariableInput></VariableInput> */}
-            <EditorButtonsPanel></EditorButtonsPanel>
+            <EditorButtonsPanel onTokenChange = {(token) => {
+							if(GEditorCore.pushTokenByButtonInfo(token)) {
+								setLines(GEditorCore.getAllLines());
+							}
+
+						}}></EditorButtonsPanel>
       </div>
     </div>
   </div>
@@ -73,6 +74,14 @@ function Main() {
                         </button>
                     </div>
                 </div>
+
+
+
+                <div class="game-message">
+            <p>You wake in a cold, dark room.</p>
+            <p>A fire burns weakly in the hearth.</p>
+            <p>The wind howls outside.</p>
+        </div> 
  */
 
 

@@ -1,0 +1,237 @@
+/* 小黑屋风格Markdown样式 */
+:root {
+  --bg-dark: #0a0a0a;
+  --bg-darker: #050505;
+  --text-primary: #e0e0e0;
+  --text-secondary: #a0a0a0;
+  --accent: #8b4513;
+  --accent-dark: #6b3510;
+  --border: #222;
+  --choice-hover: #1a1a1a;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--bg-dark);
+  color: var(--text-primary);
+  font-family: 'Courier New', Courier, monospace;
+  line-height: 1.8;
+  padding: 2rem;
+  max-width: 800px;
+  margin: 0 auto;
+  background-image: 
+    radial-gradient(circle at 10% 20%, rgba(139, 69, 19, 0.1) 0%, transparent 20%),
+    radial-gradient(circle at 90% 80%, rgba(139, 69, 19, 0.1) 0%, transparent 20%);
+}
+
+/* 标题样式 */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--accent);
+  margin: 2rem 0 1rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+h1 {
+  text-align: center;
+  font-size: 1.8rem;
+  margin-top: 0;
+}
+
+/* 段落样式 */
+p {
+  margin-bottom: 1.5rem;
+  text-align: justify;
+  text-shadow: 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+/* 强调文本 */
+strong {
+  color: var(--accent);
+}
+
+em {
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+/* 引用样式 - 用于场景描述 */
+blockquote {
+  border-left: 2px solid var(--accent);
+  padding: 1rem 1.5rem;
+  margin: 1.5rem 0;
+  background-color: var(--bg-darker);
+  position: relative;
+}
+
+blockquote::before {
+  content: "「";
+  position: absolute;
+  left: -10px;
+  top: -5px;
+  color: var(--accent-dark);
+  font-size: 3rem;
+  font-family: serif;
+  line-height: 1;
+  opacity: 0.3;
+}
+
+blockquote::after {
+  content: "」";
+  position: absolute;
+  right: -10px;
+  bottom: -20px;
+  color: var(--accent-dark);
+  font-size: 3rem;
+  font-family: serif;
+  line-height: 1;
+  opacity: 0.3;
+}
+
+/* 列表样式 - 用于选项 */
+ul, ol {
+  margin: 1.5rem 0 1.5rem 2rem;
+}
+
+li {
+  margin-bottom: 0.8rem;
+  position: relative;
+  padding-left: 0.5rem;
+}
+
+/* 选择项特殊样式 */
+ol.choices {
+  list-style-type: none;
+  margin-left: 0;
+  padding-left: 0;
+}
+
+ol.choices li {
+  background-color: var(--bg-darker);
+  border: 1px solid var(--border);
+  padding: 0.8rem 1rem;
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  padding-left: 2rem;
+}
+
+ol.choices li::before {
+  content: ">";
+  position: absolute;
+  left: 0.5rem;
+  color: var(--accent);
+  opacity: 0.7;
+}
+
+ol.choices li:hover {
+  background-color: var(--choice-hover);
+  border-color: var(--accent);
+  transform: translateX(5px);
+}
+
+/* 分隔线 */
+hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 2rem 0;
+  position: relative;
+}
+
+hr::after {
+  content: "* * *";
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  transform: translateX(-50%);
+  background-color: var(--bg-dark);
+  padding: 0 1rem;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+/* 代码块样式 - 用于状态显示 */
+pre, code {
+  background-color: var(--bg-darker);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+}
+
+code {
+  padding: 0.2rem 0.4rem;
+  font-size: 0.9rem;
+}
+
+pre {
+  padding: 1rem;
+  overflow-x: auto;
+  margin: 1.5rem 0;
+}
+
+pre code {
+  padding: 0;
+  border: none;
+}
+
+/* 链接样式 */
+a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent);
+  transition: all 0.2s ease;
+}
+
+a:hover {
+  color: var(--text-primary);
+  border-bottom-color: var(--text-primary);
+}
+
+/* 状态提示样式 */
+.status {
+  background-color: var(--bg-darker);
+  border-left: 3px solid var(--accent);
+  padding: 1rem;
+  margin: 1.5rem 0;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+.status .label {
+  color: var(--accent);
+  font-weight: bold;
+  display: inline-block;
+  width: 100px;
+}
+
+/* 场景转换动画类 */
+.fade-in {
+  animation: fadeIn 1.5s ease-in;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; filter: blur(2px); }
+  to { opacity: 1; filter: blur(0); }
+}
+
+/* 响应式调整 */
+@media (max-width: 600px) {
+  body {
+    padding: 1rem;
+    line-height: 1.6;
+  }
+  
+  h1 {
+    font-size: 1.5rem;
+  }
+  
+  blockquote {
+    padding: 0.8rem 1rem;
+  }
+}

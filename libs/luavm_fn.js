@@ -2,10 +2,10 @@
 
   vm_print = function(text) {
     console.log(text);
-    postMessage({
-      type: "code_print",
-      data : text,
-    })
+    // postMessage({
+    //   type: "code_print",
+    //   data : text,
+    // })
   };
   let err_logs = [];
   vm_print_err = function(text) {
@@ -71,7 +71,7 @@
     }
 
     Module.instantiateWasm = _init;
-    importScripts("/lib/lua/lua_emcc.js");
+    importScripts("/libs/lua_emcc.js");
   })
 
   

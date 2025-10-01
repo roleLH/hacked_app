@@ -32,7 +32,9 @@ function NumberInput(props) {
         setInput(inputValue.slice(0, -1));
       }} >CE</button>
       <button className="dr-btn dr-btn--green" onClick={() => {
-
+        if(props.onNumberInput) {
+          props.onNumberInput(inputValue);
+        }
       }}>OK</button>
     </div>
   </div>
