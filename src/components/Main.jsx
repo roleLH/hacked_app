@@ -4,6 +4,7 @@ import EditorButtonsPanel from "./EditorButtons";
 import GEditorCore from "../editorcore";
 import MDView from "./MDView";
 import '@fortawesome/fontawesome-free/css/all.min.css';
+import NonogramUI from "../nonogram";
 
 function Main() {
   const [lines, setLines] = useState([]);
@@ -18,7 +19,8 @@ function Main() {
             </div>
         </div>
         {/* <CodeEditor allLines={lines}></CodeEditor> */}
-        <MDView></MDView>
+        {/* <MDView></MDView> */}
+        <NonogramUI></NonogramUI>
       </div>
       <div class="lower-section">
             <EditorButtonsPanel onTokenChange = {(token) => {

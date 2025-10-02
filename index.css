@@ -39,7 +39,7 @@ body {
 
 /* 上部分 (70%) */
 .upper-section {
-    /* flex: 7; */
+    flex: 7;
     background-color: #121212;
     padding: 15px;
     overflow-y: auto;
@@ -50,7 +50,7 @@ body {
 
 /* 下部分 (30%) */
 .lower-section {
-    flex: 3;
+    flex: 1;
     background-color: #1a1a1a;
     padding: 15px;
     border-top: 1px solid #2d2d2d;

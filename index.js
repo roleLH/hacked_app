@@ -31,11 +31,23 @@ class Story {
     this.curLine = 0;
     this.id = null;
     this.time = null;
+
+    this.questions = [];
   }
+
 
   nextLine() { this.curLine++; }
   pushLineInfo(info) {
     this.story.push(info); 
+  }
+
+  isFinished() {
+    for(let i = 0; i < this.questions.length; i++) {
+      if(!GQuestionManager.isFinished(this.questions[i])) {
+        return false;
+      }
+    }
+    return true;
   }
 }
 
@@ -45,6 +57,7 @@ class StoryManager {
     this.storyAllParts = [];
 
     this.stories = [];
+    this.lockedState = [];
   }
 
 
@@ -89,10 +102,41 @@ class StoryManager {
     this.stories.push(story);
   }
 
-
+  toSave() {
+    return JSON.stringify(this.lockedState);
+  }
+  unlockStory(id) {
+    this.lockedState[id] = 1;
+  }
+  islocked(id) {
+    return this.lockedState[id] == 1;
+  }
+  
 }
+
+
+class QuestionManager {
+  constructor() {
+    this.questions = [];
+    this.finished = [];
+  }
+
+  toSave() {
+    return JSON.stringify(this.finished);
+  }
+
+  finishQuestion(id) {
+    this.finished[id] = 1;
+  }
+  isFinished(id) {
+    return this.finished[id] == 1;
+  } 
+}
+
 
 const GStoryManager = new StoryManager();
 GStoryManager.loadStoryFile();
 window.GStoryManager = GStoryManager;
+
+const GQuestionManager = new QuestionManager();
 export default GStoryManager;

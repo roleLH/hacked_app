@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import * as MButton from "./MButton"
 import NumberInput from "./NumberInput"
 import VariableInput from "./VariableInput"
+import GCore from "../core";
 
 const BUTTONTYPE = MButton.BUTTONTYPE
 const BtnStyle = MButton.BtnStyle
@@ -96,6 +97,7 @@ const BUTTON_STATE = {
   string_input: 4,
 
   story_next: 5,
+  question_submit: 6,
   max: 9,
 }
 
@@ -248,6 +250,11 @@ function EditorButtonsPanel(props) {
       props.onTokenChange(token);
     }
   }, [token]);
+  useEffect(() => {
+    GCore.on("switch_button_state", (state) => {
+      setBtnState(state);
+    });
+  }, []);
 
   let panel = null;
   if(buttonState == BUTTON_STATE.default) {
@@ -281,10 +288,22 @@ function EditorButtonsPanel(props) {
     }}></VariableInput>
   } else if(buttonState == BUTTON_STATE.story_next) {
     panel = <div className="story-button-container">
-      <button className="dr-btn">
+      <button className="dr-btn"
+        onClick={() => {
+          GCore.emit("story_next_part");
+        }}
+      >
         <i className="fa fa-chevron-down"></i>
       </button>
       </div>
+  } else if(buttonState == BUTTON_STATE.question_submit) {
+    panel = <div>
+      <button className="dr-btn"
+        onClick={() => {
+          GCore.emit("submit_question");
+        }}
+      >提交</button>
+    </div>
   }
 
   return <div className="editor-button-container">
