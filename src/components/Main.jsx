@@ -9,28 +9,35 @@ import GameState from "../..";
 import GCore from "../core";
 import MainPage from "./MainPage";
 import "./codeeditor.css"
+import DiaryPanel from "./DiaryPanel";
 
 function Main() {
   const [lines, setLines] = useState([]);
   const [questionLoaded, setLoaded] = useState(false);
+	const [storyloaded, setStoryLoaded] = useState(false);
 	const [UIState, setUIState] = useState(GameState.state);
 
   useEffect(() => {
-    GCore.on("question_loaded", () => {
+    GCore.on("question_loaded", (flag) => {
         setLoaded(true);
     });
+		GCore.on("story_loaded", (flag) => {
+				setStoryLoaded(true);
+		});
 		GCore.on("switch_state", (state) => {
 			setUIState(state);
 		});
 
     GameState.GQuestionManager.loadQuestionFile();
+		GameState.GStoryManager.loadStoryFile();
+
   }, []);
 
 	let panel = null;
 	if(UIState == GameState.GAME_STATE.main) {
 		panel = <MainPage></MainPage>
 	} else if(UIState == GameState.GAME_STATE.diaries) {
-
+		panel = storyloaded ? <DiaryPanel stories={GameState.GStoryManager.stories} ></DiaryPanel>: <div>Loading ...</div>
 	} else if(UIState == GameState.GAME_STATE.diaryinfo) {
 
 	} else if(UIState == GameState.GAME_STATE.question) {

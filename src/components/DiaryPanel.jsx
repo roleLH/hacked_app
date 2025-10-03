@@ -1,42 +1,81 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, createRef } from "react";
+import GameState from "../..";
 
 
-/**
- * 
- * @param {id, lock, info} props 
- * @returns 
- */
-function DiaryLog(props) {
-  let style = `fa lock-icon ${props.lock ? "fa-lock" : "fa-unlock-alt"}`
-  return <div className="list-item" onClick={() => {
-    if(props.lock) {
+function DiaryInfo(props) {
+  let story = props.story
+  const ref = createRef();
+  const [lineNum, setLineNum] = useState(0);
+  const [position, setPosition] = useState(0);
+
+  useEffect(() =>{
+    const dom = ref.current;
+    story.story.forEach((line) => {
+      dom.appendChild(line);
+    });
+  }, []);
+  useEffect(() => {
+    let dom = ref.current;
+
+    const viewerHeight = dom.parentElement.offsetHeight;
+    const latestItem = story.getCurLine();
+    if(!latestItem) {
       return;
     }
-    props.onClick(props.id);
-  }}>
-    <i className={style}></i>
-    <span className="item-name">
-      {props.info}
-    </span>
-  </div>
+    const itemHeight = latestItem.offsetHeight;
+    const targetPosition = latestItem.offsetTop - (viewerHeight / 2) + (itemHeight / 2);
+    // setPosition(targetPosition);
+    dom.parentElement.scrollTop = (targetPosition);
+    // dom.scrollIntoView({ behavior: 'auto' });
+  }, [lineNum])
+
+  const nextLine = () => {
+    let line = story.getCurLine();
+    story.nextLine();
+    if(line) {
+      setTimeout(() => {
+        line.classList.add('revealed');
+      }, 50);
+      setLineNum(story.curLine);
+    }
+  };
+
+  return <div class="page-content-wrapper" onClick={nextLine} >
+        <h2 class="page-title">{story.time}</h2>
+        <div>{lineNum}</div>
+        <div class="page-content" ref={ref}>
+          
+        </div>
+      </div>
 }
 
 
 function DiaryPanel(props) {
-  let ret = [];
-  props.infos.forEach((diary) => {
-    ret.push(<DiaryLog lock={diary.lock}
-      id= {diary.id}
-      info = {diary.info}
-      onClick = {(id) => {
+  const [curStoryId, setStoryId] = useState(0);
 
-      }}
-    ></DiaryLog>);
+  let items = [];
+  props.stories.forEach((story) => {
+    items.push(<div className={"page " + (curStoryId == story.id ? "active" : "")}>
+      <DiaryInfo story={story}></DiaryInfo>
+    </div>);
   });
+  
+  return <div class="pagination-container">
+	<div class="page-indicator">{`${curStoryId} / ${props.stories.length}`}</div>
+		<button class="dr-btn prev"
+    onClick={() =>{
+      setStoryId(curStoryId-1);
+    }}
+  >←</button>
+	<button class="dr-btn next" onClick={() => {
+    setStoryId(curStoryId+1);
+  }}>→</button>
 
-  return <div>
-      {ret}
-  </div>
+	<div class="pages-wrapper" style={{transform: `translateX(-${curStoryId * 100}%)`}}>
+			{items};
+	</div>
+	
+</div>
 }
 
 

@@ -37,6 +37,9 @@ class Story {
 
 
   nextLine() { this.curLine++; }
+  getCurLine() {
+    return this.story[this.curLine];
+  }
   pushLineInfo(info) {
     this.story.push(info); 
   }
@@ -77,6 +80,7 @@ class StoryManager {
         this.storyAllParts = processDoc(doc);
         this.parseStories();
 
+        GCore.emit("story_loaded")
       }).catch((e) => {
         console.log(e);
       })
@@ -93,7 +97,7 @@ class StoryManager {
 
         story = new Story();
         story.id = child.id;
-        story.time = dom.children[1];
+        story.time = dom.children[1].innerText;
       } else {
         story.pushLineInfo(dom);
       }
@@ -226,7 +230,6 @@ class Nonogram {
 const GNonopram = new Nonogram();
 const GStoryManager = new StoryManager();
 const GQuestionManager = new QuestionManager();
-GStoryManager.loadStoryFile();
 // GQuestionManager.loadQuestionFile();
 
 const GAME_STATE = {
