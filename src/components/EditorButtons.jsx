@@ -3,6 +3,7 @@ import * as MButton from "./MButton"
 import NumberInput from "./NumberInput"
 import VariableInput from "./VariableInput"
 import GCore from "../core";
+import GameState from "../..";
 
 const BUTTONTYPE = MButton.BUTTONTYPE
 const BtnStyle = MButton.BtnStyle
@@ -243,7 +244,7 @@ function MainButtonsPanel(props) {
 
 //TODO: 需要上层提供上一个token
 function EditorButtonsPanel(props) {
-  let [buttonState, setBtnState] = useState(BUTTON_STATE.story_next);
+  let [buttonState, setBtnState] = useState(BUTTON_STATE.question_submit);
   let [token, setToken] = useState();
   useEffect(()=>{
     if(props.onTokenChange && token) {
@@ -296,15 +297,7 @@ function EditorButtonsPanel(props) {
         <i className="fa fa-chevron-down"></i>
       </button>
       </div>
-  } else if(buttonState == BUTTON_STATE.question_submit) {
-    panel = <div>
-      <button className="dr-btn"
-        onClick={() => {
-          GCore.emit("submit_question");
-        }}
-      >提交</button>
-    </div>
-  }
+  } 
 
   return <div className="editor-button-container">
     {panel}

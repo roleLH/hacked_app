@@ -43,7 +43,7 @@ class Story {
 
   isFinished() {
     for(let i = 0; i < this.questions.length; i++) {
-      if(!GQuestionManager.isFinished(this.questions[i])) {
+      if(!GameState.GQuestionManager.isFinished(this.questions[i])) {
         return false;
       }
     }
@@ -125,18 +125,129 @@ class QuestionManager {
     return JSON.stringify(this.finished);
   }
 
+  getQuestionInfo(id) {
+    return this.questions[id];
+  }
+
   finishQuestion(id) {
     this.finished[id] = 1;
   }
   isFinished(id) {
     return this.finished[id] == 1;
   } 
+
+  loadQuestionFile(url) {
+    url = url || "./dist/questions.json";
+    fetch(url).then((rsp) => {
+      return rsp.text();
+    }).then((val) => {
+      let data = JSON.parse(val);
+      this.questions = data;
+
+      GCore.emit("question_loaded");
+    }).catch((e) => {
+      console.log(e);
+    })
+  }
+}
+
+class Nonogram {
+  constructor(info) {
+    this.width = 1;
+    this.height = 1;
+    this.puzzle = null;
+    this.grid = null;
+    this.doms = {
+      container: null,
+      row: null,
+      col: null,
+    };
+    if(info) {
+      this.loadPuzzle(info);
+    }
+  }
+
+  loadPuzzle(puzzleInfo) {
+    this.width = puzzleInfo.width;
+    this.height = puzzleInfo.height;
+    this.puzzle = puzzleInfo;
+
+    this.grid = [];
+    for(let i = 0; i < this.height; i++) {
+      this.grid[i] = new Array(this.width).fill(0);
+    }
+  }
+
+  reset() {
+    this.loadPuzzle(this.puzzle);
+  }
+
+  copyGrid() {
+    let copy = Object.assign({}, this.grid);
+    // for(let i = 0; i < this.height; i++) {
+    //   copy[i] = Object.assign({}, this.grid[i]);
+    // }
+    return copy;
+  }
+
+  checkResult() {
+    let grid = this.grid;
+    let row = this.puzzle.row;
+    let col = this.puzzle.col;
+    let height = this.height;
+    let width = this.width;
+
+    for (let i = 0; i < height; i++) {
+      let sum = 0;
+      for(let j = 0; j < width; j++) {
+        sum += grid[i][j]; 
+      }
+      if(sum != col[i]) {
+        return false;
+      }
+    }
+
+    for (let i = 0; i < width; i++) {
+      let sum = 0;
+      for(let j = 0; j < height; j++) {
+        sum += grid[j][i]; 
+      }
+      if(sum != row[i+1]) {
+        return false;
+      }
+    }
+
+    return true;
+  }
 }
 
 
-const GStoryManager = new StoryManager();
-GStoryManager.loadStoryFile();
-window.GStoryManager = GStoryManager;
 
+const GNonopram = new Nonogram();
+const GStoryManager = new StoryManager();
 const GQuestionManager = new QuestionManager();
-export default GStoryManager;
+GStoryManager.loadStoryFile();
+// GQuestionManager.loadQuestionFile();
+
+const GAME_STATE = {
+  main : 0,
+  diaries : 1,
+  diaryinfo : 2,
+  question : 3,
+};
+
+const GameState = {
+  GStoryManager,
+  GQuestionManager,
+  GNonopram,
+  GAME_STATE,
+  state: GAME_STATE.main,
+
+  switchGameState: function(state) {
+    GameState.state = state;
+    GCore.emit("switch_state", state);
+  },
+}
+
+window.GameState = GameState;
+export default GameState;

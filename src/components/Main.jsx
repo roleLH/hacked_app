@@ -1,38 +1,70 @@
-import React, { useState } from "react";
-import CodeEditor from "./CodeEditor";
+import React, { useEffect, useState } from "react";
+// import CodeEditor from "./CodeEditor";
 import EditorButtonsPanel from "./EditorButtons";
 import GEditorCore from "../editorcore";
 import MDView from "./MDView";
 import '@fortawesome/fontawesome-free/css/all.min.css';
-import NonogramUI from "../nonogram";
+import GamePad from "./GamePad";
+import GameState from "../..";
+import GCore from "../core";
+import MainPage from "./MainPage";
+import "./codeeditor.css"
 
 function Main() {
   const [lines, setLines] = useState([]);
+  const [questionLoaded, setLoaded] = useState(false);
+	const [UIState, setUIState] = useState(GameState.state);
+
+  useEffect(() => {
+    GCore.on("question_loaded", () => {
+        setLoaded(true);
+    });
+		GCore.on("switch_state", (state) => {
+			setUIState(state);
+		});
+
+    GameState.GQuestionManager.loadQuestionFile();
+  }, []);
+
+	let panel = null;
+	if(UIState == GameState.GAME_STATE.main) {
+		panel = <MainPage></MainPage>
+	} else if(UIState == GameState.GAME_STATE.diaries) {
+
+	} else if(UIState == GameState.GAME_STATE.diaryinfo) {
+
+	} else if(UIState == GameState.GAME_STATE.question) {
+		panel = questionLoaded ? <GamePad 
+    					story={{questions: GameState.GQuestionManager.questions}}
+  					></GamePad> : <div></div>;
+	}
 
   return <div class="mobile-container">
-    <div class="content">
+    {panel}
+  </div>
+}
+
+/**
+ * 
+
+<div class="content">
       <div class="upper-section">
         <div class="game-status">
             <div class="status-item">
-                <span class="status-label">Temperature</span>
-                <span class="status-value flame"><i class="fa fa-thermometer-half"></i> 5°C</span>
             </div>
         </div>
-        {/* <CodeEditor allLines={lines}></CodeEditor> */}
-        {/* <MDView></MDView> */}
-        <NonogramUI></NonogramUI>
+        {pad}
       </div>
       <div class="lower-section">
             <EditorButtonsPanel onTokenChange = {(token) => {
 							if(GEditorCore.pushTokenByButtonInfo(token)) {
 								setLines(GEditorCore.getAllLines());
 							}
-
 						}}></EditorButtonsPanel>
       </div>
     </div>
-  </div>
-}
+
+ */
 
 
 /**
