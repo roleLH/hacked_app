@@ -1,7 +1,7 @@
 import "./src/index"
 import "./index.css"
 import GCore from "./src/core";
-import GJudgeSystem from './src/judge_system';
+// import GJudgeSystem from './src/judge_system';
 import MarkdownIt from "markdown-it"
 // import Exam from "./exam.js";
 
@@ -33,24 +33,43 @@ class Story {
     this.time = null;
 
     this.questions = [];
+    this.curQuestionIdx = 0;
+    this.finished = false;
   }
 
 
   nextLine() { this.curLine++; }
   getCurLine() {
+    if(this.finished) {
+      return;
+    }
     return this.story[this.curLine];
+  }
+
+  getLastLine() {
+    return this.story[this.curLine-1];
   }
   pushLineInfo(info) {
     this.story.push(info); 
   }
 
-  isFinished() {
+  isFinishedAllQuestion() {
     for(let i = 0; i < this.questions.length; i++) {
       if(!GameState.GQuestionManager.isFinished(this.questions[i])) {
         return false;
       }
     }
     return true;
+  }
+
+  nextQuestion() { 
+    this.curQuestionIdx++; 
+    if(this.curQuestionIdx >= this.questions.length) {
+      this.curQuestionIdx = this.questions.length - 1;
+    }
+  }
+  getQuestionId() {
+    return this.questions[this.curQuestionIdx]
   }
 }
 
@@ -61,6 +80,8 @@ class StoryManager {
 
     this.stories = [];
     this.lockedState = [];
+
+    this.curStory = 0;
   }
 
 
@@ -88,7 +109,7 @@ class StoryManager {
 
   parseStories() {
     let story = new Story();
-
+    story.id = 0;
     for(let i = 0; i < this.storyAllParts.length; i++) {
       let dom = this.storyAllParts[i];
       let child = dom.children[0];
@@ -97,23 +118,75 @@ class StoryManager {
 
         story = new Story();
         story.id = child.id;
+        if(!story.id) {
+          story.id = 0;
+        }
+        story.id = Number(story.id)
         story.time = dom.children[1].innerText;
+
+        let str = child.getAttribute("questions");
+        if(str) {
+          let array = JSON.parse(str);
+          story.questions = array; 
+        }
       } else {
         story.pushLineInfo(dom);
       }
     } 
 
     this.stories.push(story);
+
+    this.stories.forEach((story) => {
+      this.lockedState[story.id] = 1;
+    })
+    this.lockedState[0] = 0;
   }
 
   toSave() {
-    return JSON.stringify(this.lockedState);
+    let finished = [];
+    let lineNums = [];
+    this.stories.forEach((story) => {
+      if(story.finished) {
+        finished[story.id] = true;
+      }
+      let line = story.getLastLine();
+      let child = line && line.children[0];
+      if(child && child.nodeName == "X-GAMEPAD") {
+        story.curLine--;
+      }
+      lineNums[story.id] = story.curLine
+    });
+
+    return [this.lockedState, finished, lineNums];
+  }
+  toLoad(data) {
+    this.lockedState = data[0];
+    for(let i = 0; i < data[0].length; i++) {
+      this.stories[i].finished = data[1][i];
+      this.stories[i].curLine = data[2][i];
+    }
   }
   unlockStory(id) {
-    this.lockedState[id] = 1;
+    this.lockedState[id] = 0;
   }
   islocked(id) {
     return this.lockedState[id] == 1;
+  }
+  getStory(id) {
+    return this.stories[id];
+  }
+
+  setCurStory(story) {
+    this.curStory = story;
+  }
+
+  getLastStoryId() {
+    for(let i = 0; i < this.lockedState.length; i++) {
+      if(this.islocked(i)) {
+        return i - 1;
+      }
+    }
+    return this.lockedState.length - 1;
   }
   
 }
@@ -126,7 +199,10 @@ class QuestionManager {
   }
 
   toSave() {
-    return JSON.stringify(this.finished);
+    return this.finished;
+  }
+  toLoad(data) {
+    this.finished = data;
   }
 
   getQuestionInfo(id) {
@@ -146,7 +222,9 @@ class QuestionManager {
       return rsp.text();
     }).then((val) => {
       let data = JSON.parse(val);
-      this.questions = data;
+      data.forEach((info) => {
+        this.questions[info.id] = info;
+      })
 
       GCore.emit("question_loaded");
     }).catch((e) => {
@@ -206,7 +284,7 @@ class Nonogram {
       for(let j = 0; j < width; j++) {
         sum += grid[i][j]; 
       }
-      if(sum != col[i]) {
+      if(sum != col[i] && col[i] != -1) {
         return false;
       }
     }
@@ -216,7 +294,7 @@ class Nonogram {
       for(let j = 0; j < height; j++) {
         sum += grid[j][i]; 
       }
-      if(sum != row[i+1]) {
+      if(sum != row[i+1] && row[i+1] != -1) {
         return false;
       }
     }
@@ -237,6 +315,7 @@ const GAME_STATE = {
   diaries : 1,
   diaryinfo : 2,
   question : 3,
+  gaming : 4,
 };
 
 const GameState = {
@@ -245,11 +324,36 @@ const GameState = {
   GNonopram,
   GAME_STATE,
   state: GAME_STATE.main,
+  data: null,
 
   switchGameState: function(state) {
     GameState.state = state;
     GCore.emit("switch_state", state);
   },
+
+  saveToLocal: function() {
+    let data = {
+      storyManager : GameState.GStoryManager.toSave(),
+      questionManager : GameState.GQuestionManager.toSave(),
+    }
+    data = JSON.stringify(data);
+    localStorage.setItem("hacked_app", data);
+  },
+
+  loadFromLocal: function() {
+    let data = localStorage.getItem('hacked_app');
+    if(!data) {
+      return;
+    }
+    GameState.data = data;
+    data = JSON.parse(data);
+    GameState.GStoryManager.toLoad(data.storyManager);
+    GameState.GQuestionManager.toLoad(data.questionManager);
+  }
+}
+
+window.onbeforeunload = function(e) {
+  GameState.saveToLocal();
 }
 
 window.GameState = GameState;

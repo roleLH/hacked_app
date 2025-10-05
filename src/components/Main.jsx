@@ -10,9 +10,11 @@ import GCore from "../core";
 import MainPage from "./MainPage";
 import "./codeeditor.css"
 import DiaryPanel from "./DiaryPanel";
+import Drawer from "./Drawer";
+import Toast from "./Toast";
 
+let toastTimer = null;
 function Main() {
-  const [lines, setLines] = useState([]);
   const [questionLoaded, setLoaded] = useState(false);
 	const [storyloaded, setStoryLoaded] = useState(false);
 	const [UIState, setUIState] = useState(GameState.state);
@@ -34,21 +36,28 @@ function Main() {
   }, []);
 
 	let panel = null;
+	let pad = null;
 	if(UIState == GameState.GAME_STATE.main) {
 		panel = <MainPage></MainPage>
 	} else if(UIState == GameState.GAME_STATE.diaries) {
 		panel = storyloaded ? <DiaryPanel stories={GameState.GStoryManager.stories} ></DiaryPanel>: <div>Loading ...</div>
 	} else if(UIState == GameState.GAME_STATE.diaryinfo) {
 
-	} else if(UIState == GameState.GAME_STATE.question) {
-		panel = questionLoaded ? <GamePad 
-    					story={{questions: GameState.GQuestionManager.questions}}
+	} 
+	
+	if(UIState == GameState.GAME_STATE.gaming) {
+		panel = <DiaryPanel stories={GameState.GStoryManager.stories} ></DiaryPanel>
+		pad = questionLoaded ? <GamePad 
+    					story={GameState.GStoryManager.curStory}
   					></GamePad> : <div></div>;
 	}
 
+
   return <div class="mobile-container">
     {panel}
-  </div>
+		<Drawer open={UIState == GameState.GAME_STATE.gaming}>{pad}</Drawer>
+		<Toast></Toast>
+	</div>
 }
 
 /**

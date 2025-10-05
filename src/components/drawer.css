@@ -1,0 +1,70 @@
+.drawer-container {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  /* transform: translateX(-50%); */
+  /* height: 80vh; */
+  background: rgba(20, 20, 35, 0.85);
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  box-shadow: 0 -5px 30px rgba(10, 10, 20, 0.6);
+  backdrop-filter: blur(12px);
+  z-index: 100;
+  transform: translate(-50%, 100%); /* 初始隐藏在屏幕外 */
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  overflow: hidden;
+  max-width: var(--max-width);
+  width: 100%;
+}
+
+.drawer-container.open {
+  transform: translate(-50%, 0%); /* 打开时滑入屏幕 */
+}
+.drawer-handle {
+  width: 50px;
+  height: 5px;
+  background: rgba(80, 80, 110, 0.3);
+  border-radius: 3px;
+  margin: 15px auto;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.drawer-handle:hover {
+  background: rgba(100, 100, 130, 0.5);
+  width: 60px;
+}
+.drawer-header {
+  padding: 0 25px 15px;
+  border-bottom: 1px solid rgba(80, 80, 110, 0.2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.drawer-title {
+  color: #d0d0e0;
+  font-size: 1.5rem;
+}
+.drawer-content {
+  padding: 25px;
+  height: calc(100% - 100px);
+  overflow-y: auto;
+}
+/* @media (max-width: 600px) {
+  .drawer-container {
+      height: 85vh;
+  }
+  
+  .drawer-content {
+      padding: 15px;
+  }
+  
+  .main-title {
+      font-size: 1.6rem;
+  }
+  
+  .drawer-title {
+      font-size: 1.3rem;
+  }
+} */

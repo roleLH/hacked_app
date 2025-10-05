@@ -1,16 +1,22 @@
 import React, { useEffect, useState, createRef } from "react";
 import GameState from "../..";
+import GCore from "../core";
 
 
+let num = 0;
 function DiaryInfo(props) {
   let story = props.story
   const ref = createRef();
-  const [lineNum, setLineNum] = useState(0);
-  const [position, setPosition] = useState(0);
+  const [lineNum, setLineNum] = useState(story.curLine);
 
   useEffect(() =>{
     const dom = ref.current;
+    let lineNum = 0;
     story.story.forEach((line) => {
+      if(story.finished || lineNum < story.curLine) {
+        line.classList.add('revealed');
+        lineNum++;
+      }
       dom.appendChild(line);
     });
   }, []);
@@ -24,13 +30,29 @@ function DiaryInfo(props) {
     }
     const itemHeight = latestItem.offsetHeight;
     const targetPosition = latestItem.offsetTop - (viewerHeight / 2) + (itemHeight / 2);
-    // setPosition(targetPosition);
     dom.parentElement.scrollTop = (targetPosition);
-    // dom.scrollIntoView({ behavior: 'auto' });
   }, [lineNum])
 
   const nextLine = () => {
+    console.log(num++);
+    if(GameState.state == GameState.GAME_STATE.gaming) {
+      return;
+    }
     let line = story.getCurLine();
+    if(!line) {
+      story.finished = true;
+      if(props.setStoryId) {
+         props.setStoryId((story.id || 0)+1);
+         GameState.GStoryManager.unlockStory(story.id+1);
+         GameState.saveToLocal();
+      }
+      return;
+    }
+    let child = line.children[0];
+    if(child && child.nodeName == "X-GAMEPAD") {
+      GameState.GStoryManager.setCurStory(story);
+      GameState.switchGameState(GameState.GAME_STATE.gaming);
+    }
     story.nextLine();
     if(line) {
       setTimeout(() => {
@@ -42,7 +64,7 @@ function DiaryInfo(props) {
 
   return <div class="page-content-wrapper" onClick={nextLine} >
         <h2 class="page-title">{story.time}</h2>
-        <div>{lineNum}</div>
+        {/* <div>{lineNum}</div> */}
         <div class="page-content" ref={ref}>
           
         </div>
@@ -51,12 +73,12 @@ function DiaryInfo(props) {
 
 
 function DiaryPanel(props) {
-  const [curStoryId, setStoryId] = useState(0);
+  const [curStoryId, setStoryId] = useState(GameState.GStoryManager.getLastStoryId());
 
   let items = [];
   props.stories.forEach((story) => {
     items.push(<div className={"page " + (curStoryId == story.id ? "active" : "")}>
-      <DiaryInfo story={story}></DiaryInfo>
+      <DiaryInfo story={story} setStoryId={setStoryId}></DiaryInfo>
     </div>);
   });
   
@@ -64,15 +86,22 @@ function DiaryPanel(props) {
 	<div class="page-indicator">{`${curStoryId} / ${props.stories.length}`}</div>
 		<button class="dr-btn prev"
     onClick={() =>{
+      if(curStoryId-1 < 0) {
+        return;
+      }
       setStoryId(curStoryId-1);
     }}
   >←</button>
 	<button class="dr-btn next" onClick={() => {
-    setStoryId(curStoryId+1);
+      if(GameState.GStoryManager.islocked(curStoryId + 1)) {
+        GCore.emit("toast", "请先完成本节!");
+        return;
+      }
+      setStoryId(curStoryId+1);
   }}>→</button>
 
 	<div class="pages-wrapper" style={{transform: `translateX(-${curStoryId * 100}%)`}}>
-			{items};
+			{items}
 	</div>
 	
 </div>

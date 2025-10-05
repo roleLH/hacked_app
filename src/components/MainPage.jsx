@@ -2,21 +2,6 @@ import React, { useState, useEffect, useCallback, createRef } from 'react';
 import GameState from "../..";
 import GCore from '../core';
 
-
-
-    <div class="popup-backdrop" id="popupBackdrop">
-        <div class="popup-content" id="popupContent">
-            <h3 class="popup-title">褪色的记忆</h3>
-            <p class="popup-text">
-                阳光穿过树叶的缝隙，在地面投下斑驳的光影。远处传来模糊的琴声，像是从很久以前的时光里飘来。你站在街角，看着行人匆匆走过，却想不起自己要去往哪里。
-            </p>
-            <div class="popup-actions">
-                <button class="close-btn" id="closeBtn">关闭</button>
-            </div>
-        </div>
-    </div>
-
-
 function About(props) {
 
   return <div className={'popup-backdrop'+ (props.show ? " active" : "") } onClick={() => {
@@ -26,7 +11,9 @@ function About(props) {
   }}>
     <div className='popup-content'>
       <div className='popup-title'>关于</div>
-      <p className='popup-text'>玩的开心</p>
+      <p className='popup-text'>长话短说, 故事背景不重要</p> 
+      <p className='popup-text'>解密部分是数织变体, 希望你能喜欢 :) </p>
+      <p className='popup-text'>PS: 欢迎有趣的任何想法.</p>
     </div>
   </div>
 }
@@ -49,7 +36,8 @@ function MainPage(props) {
             >新游戏</div>
             <div class="menu-item" id="load-game"
               onClick={() => {
-
+                GameState.loadFromLocal();
+                GameState.switchGameState(GameState.GAME_STATE.diaries)
               }}
             >加载游戏</div>
             <div class="menu-item" id="about"
