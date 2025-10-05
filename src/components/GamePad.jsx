@@ -74,14 +74,13 @@ function NonogramUI(props) {
 
   let createGrid = () => {
     let cells = [];
-    let grid = info.grid;
-    for (let row = 0; row < info.height; row++) {
-      for (let col = 0; col < info.width; col++) {
+    for (let row = 0; row < _grid.length; row++) {
+      for (let col = 0; col < _grid[0].length; col++) {
         let style = "grid-cell";
-        if (grid[row][col] === -1) {
+        let val = _grid[row][col];
+        if (val === -1) {
             style += ' banned';
-        }
-        if(_grid[row][col] === 1) {
+        } else if(val === 1) {
           style += " filled";
         }
 
@@ -89,7 +88,7 @@ function NonogramUI(props) {
           data-row = {row}
           data-col = {col}
           onClick={() => {
-            const currentValue = grid[row][col];
+            const currentValue = _grid[row][col];
             if(currentValue === -1) {
               return;
             }
@@ -175,6 +174,13 @@ function GamePad(props) {
 
             } else if(e.animationName == "scaleout") {
               setAnim("enter");
+              story.nextQuestion();
+              setQueationId(story.getQuestionId());
+              setProcess(story.curQuestionIdx);
+              // const info = GameState.GQuestionManager.getQuestionInfo(story.getQuestionId());
+              // if(info) {
+              //   GameState.GNonopram.loadPuzzle(info);
+              // }
             } else {
 
             }
@@ -194,16 +200,7 @@ function GamePad(props) {
                     GameState.switchGameState(GameState.GAME_STATE.diaries);
                   }, 500);
                 } else {
-                  story.nextQuestion();
-                  setQueationId(story.getQuestionId());
-                  setProcess(story.curQuestionIdx);
                   setAnim("quit");
-                  const info = GameState.GQuestionManager.getQuestionInfo(story.getQuestionId());
-                  if(info) {
-                    GameState.GNonopram.loadPuzzle(info);
-                  }
-                  GCore.emit("reset_question");
-
                 }
               } else {
                 GCore.emit("submit_error");

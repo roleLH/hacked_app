@@ -25,7 +25,7 @@ function MainPage(props) {
   const [aboutShow, setAboutShow] = useState(false);
 
   return <div className="container">
-        <h1 className="title">学姐的谜题</h1>
+        <h1 className="title">泛黄的日记</h1>
         
         <div class="menu">
             <div class="menu-item" id="new-game"

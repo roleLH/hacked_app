@@ -14,7 +14,11 @@
     "@fortawesome/fontawesome-free": "^7.0.1",
     "markdown-it": "^14.1.0",
     "react": "^19.1.1",
-    "react-dom": "^19.1.1",
-    "vite": "^7.1.7"
+    "react-dom": "^19.1.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.0.4",
+    "dotenv": "^17.2.3",
+    "vite": "^7.1.9"
   }
 }

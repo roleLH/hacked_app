@@ -1,12 +1,17 @@
 import { defineConfig } from "vite";
+import react from '@vitejs/plugin-react';
+import path from 'path';
+
 
 export default defineConfig({
+  define: {
+    'process.env': {}
+  },
+  plugins: [react()],
+  base:"/",
+
   build: {
-    lib: {
-      entry: './index.js',
-      name: 'Counter',
-      fileName: 'counter'
-    }
+    outDir: "dist",
   },
   resolve: {
     alias: {

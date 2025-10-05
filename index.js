@@ -87,7 +87,7 @@ class StoryManager {
 
   loadStoryFile(url) {
 
-    url = url || "./dist/story.md";
+    url = url || "./assets/story.md";
     fetch(url).then((rsp) => {
         return rsp.text();
       }).then((val) => {
@@ -217,7 +217,7 @@ class QuestionManager {
   } 
 
   loadQuestionFile(url) {
-    url = url || "./dist/questions.json";
+    url = url || "./assets/questions.json";
     fetch(url).then((rsp) => {
       return rsp.text();
     }).then((val) => {
@@ -257,6 +257,9 @@ class Nonogram {
     this.grid = [];
     for(let i = 0; i < this.height; i++) {
       this.grid[i] = new Array(this.width).fill(0);
+      for(let j = 0; j <this.width; j++) {
+        this.grid[i][j] = puzzleInfo.grid[i][j];
+      }
     }
   }
 
@@ -265,10 +268,14 @@ class Nonogram {
   }
 
   copyGrid() {
-    let copy = Object.assign({}, this.grid);
-    // for(let i = 0; i < this.height; i++) {
-    //   copy[i] = Object.assign({}, this.grid[i]);
-    // }
+    let copy = [];
+    for(let i = 0; i < this.height; i++) {
+      copy[i] = new Array(this.width).fill(0);
+      for(let j = 0; j <this.width; j++) {
+        copy[i][j] = this.grid[i][j];
+      }
+    }
+
     return copy;
   }
 
@@ -282,7 +289,9 @@ class Nonogram {
     for (let i = 0; i < height; i++) {
       let sum = 0;
       for(let j = 0; j < width; j++) {
-        sum += grid[i][j]; 
+        if(grid[i][j] != -1) {
+          sum += grid[i][j]; 
+        }
       }
       if(sum != col[i] && col[i] != -1) {
         return false;
@@ -292,7 +301,9 @@ class Nonogram {
     for (let i = 0; i < width; i++) {
       let sum = 0;
       for(let j = 0; j < height; j++) {
-        sum += grid[j][i]; 
+        if(grid[j][i] !== -1) {
+          sum += grid[j][i];
+        } 
       }
       if(sum != row[i+1] && row[i+1] != -1) {
         return false;
