@@ -8,6 +8,7 @@ function DiaryInfo(props) {
   let story = props.story
   const ref = createRef();
   const [lineNum, setLineNum] = useState(story.curLine);
+  const [hitShow, setHitShow] = useState(lineNum <= 0);
 
   useEffect(() =>{
     const dom = ref.current;
@@ -31,6 +32,11 @@ function DiaryInfo(props) {
     const itemHeight = latestItem.offsetHeight;
     const targetPosition = latestItem.offsetTop - (viewerHeight / 2) + (itemHeight / 2);
     dom.parentElement.scrollTop = (targetPosition);
+
+    if(lineNum > 0) {
+      setHitShow(false);
+    }
+
   }, [lineNum])
 
   const nextLine = () => {
@@ -65,9 +71,11 @@ function DiaryInfo(props) {
   return <div class="page-content-wrapper" onClick={nextLine} >
         <h2 class="page-title">{story.time}</h2>
         {/* <div>{lineNum}</div> */}
+        <div className="hit-text" hidden={!hitShow}>点击屏幕显示内容...</div>
         <div class="page-content" ref={ref}>
           
         </div>
+        
       </div>
 }
 
@@ -78,12 +86,18 @@ function DiaryPanel(props) {
   let items = [];
   props.stories.forEach((story) => {
     items.push(<div className={"page " + (curStoryId == story.id ? "active" : "")}>
-      <DiaryInfo story={story} setStoryId={setStoryId}></DiaryInfo>
+      <DiaryInfo story={story} setStoryId={(storyid) => {
+        if(storyid < props.stories.length) {
+          setStoryId(storyid)
+        } else {
+          GameState.switchGameState(GameState.GAME_STATE.main)
+        }
+      }}></DiaryInfo>
     </div>);
   });
   
   return <div class="pagination-container">
-	<div class="page-indicator">{`${curStoryId} / ${props.stories.length}`}</div>
+	<div class="page-indicator">{`${curStoryId} / ${props.stories.length - 1}`}</div>
 		<button class="dr-btn prev"
     onClick={() =>{
       if(curStoryId-1 < 0) {
@@ -93,10 +107,10 @@ function DiaryPanel(props) {
     }}
   >←</button>
 	<button class="dr-btn next" onClick={() => {
-      if(GameState.GStoryManager.islocked(curStoryId + 1)) {
-        GCore.emit("toast", "请先完成本节!");
-        return;
-      }
+      // if(GameState.GStoryManager.islocked(curStoryId + 1)) {
+      //   GCore.emit("toast", "请先完成本节!");
+      //   return;
+      // }
       setStoryId(curStoryId+1);
   }}>→</button>
 

@@ -88,18 +88,9 @@ function NonogramUI(props) {
           data-row = {row}
           data-col = {col}
           onClick={() => {
-            const currentValue = _grid[row][col];
-            if(currentValue === -1) {
-              return;
+            if(nonogram.onclick(row, col)) {
+              setGrid(nonogram.copyGrid());
             }
-
-            if (nonogram.grid[row][col] === 1) {
-              nonogram.grid[row][col] = 0;
-            } else {
-              nonogram.grid[row][col] = 1
-            }
-
-            setGrid(nonogram.copyGrid());
           }}
         ></div>;
         cells.push(cell);

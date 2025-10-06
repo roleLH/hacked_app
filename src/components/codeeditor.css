@@ -297,13 +297,14 @@
   transition: all 0.2s ease;
   outline: none;
   box-shadow: 0 0 2px 0px currentColor; /* 发光效果（颜色随灯珠变化） */
-
+  transform: rotateY(180deg);
 }
 
 .grid-cell.banned {
-  background-color: #333;
-  opacity: 0;
+  background-color: #ef4444;
+  opacity: 1;
   position: relative;
+  box-shadow: 0 0 2px 0px currentColor; /* 发光效果（颜色随灯珠变化） */
 }
 
 .nonogram-pad {
@@ -621,6 +622,17 @@
 }
 .scroll-container::-webkit-scrollbar {
   display: none; /* Chrome, Safari, and Opera */
+}
+
+.hit-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #707085;
+  font-size: 1rem;
+  opacity: 0.7;
+  z-index: 5;
 }
 
 .page-title {

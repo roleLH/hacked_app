@@ -233,6 +233,80 @@ class QuestionManager {
   }
 }
 
+function is_neighbor(pos, x, y) {
+  if(pos[0] -1 == x && pos[1] == y) {
+    return true;
+  }
+  if(pos[0] +1 == x && pos[1] == y) {
+    return true;
+  }
+  if(pos[0] == x && pos[1] -1 == y) {
+    return true;
+  }
+  if(pos[0] == x && pos[1] +1 == y) {
+    return true;
+  }
+  return false;
+}
+
+const RULES = {
+  default : {
+    onclick: function(grid, x, y) {
+      let val = grid[x][y];
+      if(val == -1) { return false; }
+      if(val == 0) {
+        grid[x][y] = 1;
+      } else {
+        grid[x][y] = 0;
+      }
+      return true;
+    },
+  },
+  flip_side : {
+    onclick: function(grid, x, y) {
+      let ret = false;
+      ret = RULES.default.onclick(grid, x, y) || ret;
+      if(x > 0) ret = RULES.default.onclick(grid, x-1, y) || ret;
+      if(x < grid.length - 1) ret = RULES.default.onclick(grid, x+1, y) || ret;
+      if(y > 0) ret = RULES.default.onclick(grid, x, y-1) || ret;
+      if(y < grid[0].length - 1) ret = RULES.default.onclick(grid, x, y+1) || ret;
+
+      return ret;
+    }
+  }, 
+  one_line : {
+    history:[],
+    onclick: function(grid, x, y) {
+      let val = grid[x][y];
+      if(val == -1) { return false; }
+      if(val == 0) {
+        let last = this.history[this.history.length -1];
+        if(is_neighbor(last, x, y)) {
+          grid[x][y] = 1;
+          this.history.push([x, y]);
+          return true;
+        }
+      } else {
+        let idx = -1;
+        for(let i = 0; i < this.history.length; i++) {
+          let pos = this.history[i];
+          if(idx != -1) {
+            grid[pos[0]][pos[1]] = 0;
+          }
+          if(pos[0] == x && pos[1] == y) { idx = i; }
+        }
+        if(idx != -1) {
+          this.history.splice(idx + 1);
+        }
+        return true;
+      }
+    },
+    reset_state: function(first_pos) {
+      this.history = [first_pos];
+    }
+  }
+}
+
 class Nonogram {
   constructor(info) {
     this.width = 1;
@@ -254,13 +328,21 @@ class Nonogram {
     this.height = puzzleInfo.height;
     this.puzzle = puzzleInfo;
 
+    let start_pos = null;
     this.grid = [];
     for(let i = 0; i < this.height; i++) {
       this.grid[i] = new Array(this.width).fill(0);
       for(let j = 0; j <this.width; j++) {
         this.grid[i][j] = puzzleInfo.grid[i][j];
+
+        if(puzzleInfo.rule == "one_line") {
+          if(puzzleInfo.grid[i][j] == 1) {
+            start_pos = [i, j]
+          }
+        }
       }
     }
+    RULES.one_line.reset_state(start_pos);
   }
 
   reset() {
@@ -311,6 +393,13 @@ class Nonogram {
     }
 
     return true;
+  }
+
+  onclick(row, col) {
+    if(!this.puzzle.rule) {
+      return RULES.default.onclick(this.grid, row, col);
+    }
+    return RULES[this.puzzle.rule].onclick(this.grid, row, col);
   }
 }
 
