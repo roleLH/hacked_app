@@ -18,7 +18,10 @@ function About(props) {
   </div>
 }
 
-
+function isWechat() {
+  const ua = window.navigator.userAgent.toLowerCase();
+  return ua.match(/MicroMessenger/i) === 'micromessenger';
+}
 
 function MainPage(props) {
 
@@ -30,12 +33,17 @@ function MainPage(props) {
         <div class="menu">
             <div class="menu-item" id="new-game"
               onClick={() => {
+                GameState.resetGameState();
                 GameState.switchGameState(GameState.GAME_STATE.diaries)
                 // GameState.switchGameState(GameState.GAME_STATE.question);
               }}
             >新游戏</div>
             <div class="menu-item" id="load-game"
               onClick={() => {
+                if(isWechat()) {
+                  GCore.emit("toast", "微信localStorage用不了捏...")
+                  return 
+                }
                 GameState.loadFromLocal();
                 GameState.switchGameState(GameState.GAME_STATE.diaries)
               }}

@@ -84,6 +84,14 @@ class StoryManager {
     this.curStory = 0;
   }
 
+  reset() {
+    this.stories.forEach((story) => {
+      this.lockedState[story.id] = 1;
+    })
+    this.lockedState[0] = 0;
+    this.curStory = 0;
+  }
+
 
   loadStoryFile(url) {
 
@@ -195,6 +203,10 @@ class StoryManager {
 class QuestionManager {
   constructor() {
     this.questions = [];
+    this.finished = [];
+  }
+
+  reset() {
     this.finished = [];
   }
 
@@ -449,6 +461,11 @@ const GameState = {
     data = JSON.parse(data);
     GameState.GStoryManager.toLoad(data.storyManager);
     GameState.GQuestionManager.toLoad(data.questionManager);
+  },
+
+  resetGameState: function() {
+    GameState.GStoryManager.reset();
+    GameState.GQuestionManager.reset();
   }
 }
 

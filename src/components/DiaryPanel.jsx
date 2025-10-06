@@ -107,10 +107,10 @@ function DiaryPanel(props) {
     }}
   >←</button>
 	<button class="dr-btn next" onClick={() => {
-      // if(GameState.GStoryManager.islocked(curStoryId + 1)) {
-      //   GCore.emit("toast", "请先完成本节!");
-      //   return;
-      // }
+      if(GameState.GStoryManager.islocked(curStoryId + 1)) {
+        GCore.emit("toast", "请先完成本节!");
+        return;
+      }
       setStoryId(curStoryId+1);
   }}>→</button>
 
